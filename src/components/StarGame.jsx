@@ -667,6 +667,152 @@ function StageIntro({ stage, onReady }) {
 }
 
 /* ══════════════════════════════════════════════════
+   MÀN NHẬN CHÌA KHÓA
+══════════════════════════════════════════════════ */
+
+/** SVG chìa khóa cổ tích – vàng ánh kim */
+function KeySVG({ size = 120 }) {
+  return (
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"
+      style={{ width: size, height: size, display: 'block', filter: 'drop-shadow(0 0 12px rgba(216,184,117,.8))' }}
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="kg-body" cx="35%" cy="30%" r="75%">
+          <stop offset="0%"   stopColor="#fff8d0"/>
+          <stop offset="40%"  stopColor="#f0c840"/>
+          <stop offset="80%"  stopColor="#c89010"/>
+          <stop offset="100%" stopColor="#a07008"/>
+        </radialGradient>
+        <radialGradient id="kg-ring" cx="40%" cy="35%" r="70%">
+          <stop offset="0%"   stopColor="#fff0a0"/>
+          <stop offset="50%"  stopColor="#e8b820"/>
+          <stop offset="100%" stopColor="#9a6808"/>
+        </radialGradient>
+        <filter id="kg-glow">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      {/* Vòng tròn đầu chìa khóa */}
+      <circle cx="42" cy="38" r="22" fill="url(#kg-ring)" filter="url(#kg-glow)" />
+      <circle cx="42" cy="38" r="14" fill="none" stroke="#fff8d0" strokeWidth="4.5" opacity=".9" />
+      <circle cx="42" cy="38" r="6"  fill="#fff8d0" opacity=".7" />
+
+      {/* Chi tiết trang trí vòng */}
+      {[0,60,120,180,240,300].map((a,i) => {
+        const r = 22, rad = a * Math.PI / 180;
+        return <circle key={i} cx={42+r*Math.cos(rad)} cy={38+r*Math.sin(rad)} r="2.5" fill="#fff8d0" opacity=".5"/>;
+      })}
+
+      {/* Thân chìa khóa */}
+      <rect x="38" y="58" width="10" height="46" rx="5" fill="url(#kg-body)" filter="url(#kg-glow)" />
+
+      {/* Răng chìa khóa */}
+      <rect x="48" y="72" width="12" height="7" rx="2.5" fill="url(#kg-body)" />
+      <rect x="48" y="85" width="9"  height="7" rx="2.5" fill="url(#kg-body)" />
+      <rect x="30" y="96" width="8"  height="8" rx="2.5" fill="url(#kg-body)" />
+
+      {/* Bóng sáng */}
+      <rect x="40" y="60" width="3.5" height="40" rx="1.75" fill="rgba(255,255,255,.35)" />
+      <ellipse cx="38" cy="68" rx="2" ry="4" fill="rgba(255,255,255,.18)" />
+    </svg>
+  );
+}
+
+function KeyReward({ onUnlock }) {
+  const [unlocking, setUnlocking] = useState(false);
+  const [flash,     setFlash]     = useState(false);
+
+  const handleKeyClick = () => {
+    if (unlocking) return;
+    setUnlocking(true);
+    setFlash(true);
+    // Flash tắt sau 700ms, chuyển màn sau 900ms
+    setTimeout(() => setFlash(false), 700);
+    setTimeout(onUnlock, 950);
+  };
+
+  // Các tia lấp lánh xung quanh chìa khóa
+  const sparkles = [
+    { top:'-18px', left:'50%',  '--sd':'1.4s', '--ss':'0s'   },
+    { top:'10px',  left:'-20px','--sd':'1.8s', '--ss':'.3s'  },
+    { top:'10px',  right:'-20px','--sd':'1.6s','--ss':'.6s'  },
+    { bottom:'0',  left:'-14px','--sd':'2s',   '--ss':'.9s'  },
+    { bottom:'0',  right:'-14px','--sd':'1.5s','--ss':'.2s'  },
+    { top:'-10px', left:'20%',  '--sd':'1.7s', '--ss':'.5s'  },
+    { top:'-10px', right:'20%', '--sd':'1.9s', '--ss':'.8s'  },
+  ];
+
+  return (
+    <div className="sg screen screen--enter">
+      <NightSky showMoon moonX={.68} moonY={.14} starDensity="high" opacity={1} />
+
+      {/* Flash mở khóa */}
+      {flash && <div className="sg-unlock-flash" aria-hidden="true" />}
+
+      {/* Đốm sáng nền */}
+      <div className="sg-trail-bg" aria-hidden="true">
+        {Array.from({length:10},(_,i)=>(
+          <div key={i} style={{
+            position:'absolute',
+            left:`${12+(i*8.1)%80}%`, top:`${8+(i*13)%72}%`,
+            width:2, height:2, borderRadius:'50%',
+            background:`rgba(216,184,117,${.35+(i%3)*.15})`,
+            boxShadow:`0 0 ${4+i%4}px rgba(216,184,117,.8)`,
+            animation:`sgTrailDot ${1.3+(i%4)*.4}s ${i*.16}s ease-in-out infinite alternate`,
+          }}/>
+        ))}
+      </div>
+
+      <div className="sg-finish" style={{gap:0}}>
+        {/* Sao trang trí */}
+        <div className="sg-finish__stars-row" style={{marginBottom:10}} aria-hidden="true">
+          {[0,1,2].map(i=>(
+            <span key={i} className="sg-finish__star-icon"
+              style={{'--d':`${1.8+i*.3}s`,'--delay':`${i*.2}s`}}>⭐</span>
+          ))}
+        </div>
+
+        <h2 className="sg-finish__title" style={{marginBottom:6}}>
+          Nấm đã tìm được<br />món quà cuối cùng!
+        </h2>
+
+        {/* Mascot */}
+        <div className="sg-inline-boy" style={{marginBottom:4}} aria-hidden="true">
+          <BoyCharacter pose="offer-letter" size={150} />
+        </div>
+
+        {/* Bubble */}
+        <Bubble text="Nấm đã tìm được món quà cuối cùng rồi! Đây là chiếc chìa khóa đặc biệt mà Minh gửi cho cậu. Thử dùng nó để mở điều bí mật đang chờ cậu nhé! 🗝️" />
+
+        {/* Chìa khóa nhấn được */}
+        <div
+          className={`sg-key-wrap${unlocking ? ' sg-key-wrap--unlocking' : ''}`}
+          onClick={handleKeyClick}
+          role="button"
+          tabIndex={0}
+          aria-label="Nhấn vào chìa khóa để mở bức thư"
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleKeyClick(); }}
+          style={{marginTop:12}}
+        >
+          <div className="sg-key-halo" aria-hidden="true" />
+          {sparkles.map((s, i) => (
+            <div key={i} className="sg-key-sparkle" style={s} aria-hidden="true" />
+          ))}
+          <KeySVG size={110} />
+        </div>
+
+        <p className="sg-key-hint" aria-hidden="true">
+          ✦ Chạm vào chìa khóa để mở ✦
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
    MÀN FINISH
 ══════════════════════════════════════════════════ */
 function Finish({ onNext }) {
@@ -726,7 +872,8 @@ function Finish({ onNext }) {
  *   'play-2'         – chơi thách 2
  *   'stage-intro-3'  – intro thách 3
  *   'play-3'         – chơi thách 3
- *   'finish'         – kết thúc
+ *   'key'            – nhận chìa khóa + mở khóa
+ *   'finish'         – kết thúc → onNext()
  */
 export default function StarGame({ onNext }) {
   const [screen, setScreen] = useState('intro');
@@ -743,6 +890,8 @@ export default function StarGame({ onNext }) {
       {screen === 'stage-intro-1' && <StageIntro stage={1} onReady={() => go('play-1')} />}
       {screen === 'stage-intro-2' && <StageIntro stage={2} onReady={() => go('play-2')} />}
       {screen === 'stage-intro-3' && <StageIntro stage={3} onReady={() => go('play-3')} />}
+      {/* Màn chìa khóa: sau thách 3, trước finish */}
+      {screen === 'key'           && <KeyReward onUnlock={() => go('finish')} />}
       {screen === 'finish'        && <Finish onNext={onNext} />}
 
       {screen === 'play-1' && (
@@ -769,7 +918,7 @@ export default function StarGame({ onNext }) {
         <div className="sg screen screen--enter">
           <NightSky showMoon moonX={.75} moonY={.13} starDensity="low" opacity={.8} />
           <Challenge3
-            onDone={() => go('finish')}
+            onDone={() => go('key')}
             spawnParticles={spawnParticles}
           />
         </div>
