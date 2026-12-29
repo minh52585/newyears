@@ -1,0 +1,263 @@
+/* ===================================================
+   LETTER EPILOGUE – Phân đoạn kết thúc cuối thư
+   Mobile-first
+   =================================================== */
+
+.epilogue {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 40px;
+  /* Ẩn mặc định, hiện khi cuộn đến */
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.epilogue--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---- Đường phân cách ---- */
+.epilogue__divider {
+  width: 100%;
+  max-width: 260px;
+  margin-bottom: 28px;
+}
+.epilogue__divider svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---- Mascot ---- */
+.epilogue__boy {
+  margin-bottom: 10px;
+  filter:
+    drop-shadow(0 4px 16px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 24px rgba(216, 184, 117, 0.15));
+  pointer-events: none;
+  animation: fadeInUp 0.7s ease both;
+}
+
+/* ---- Bubble hội thoại ---- */
+.epilogue__bubble {
+  position: relative;
+  background: rgba(253, 250, 244, 0.95);
+  border: 1px solid rgba(196, 168, 110, 0.4);
+  border-radius: 14px;
+  padding: 10px 16px;
+  max-width: min(290px, 88vw);
+  margin-bottom: 24px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+  animation: fadeInUp 0.6s 0.15s ease both;
+}
+
+/* Đuôi bubble hướng lên (trỏ về mascot ở trên) */
+.epilogue__bubble::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 8px;
+  background: rgba(253, 250, 244, 0.95);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.epilogue__bubble-name {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8c5c3a;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.epilogue__bubble p {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.87rem;
+  color: #3d2b1f;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ---- Form ---- */
+.epilogue__form {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeInUp 0.6s 0.3s ease both;
+  padding: 0 2px;
+}
+
+.epilogue__form-label {
+  font-family: 'Dancing Script', 'Lora', serif;
+  font-size: clamp(1rem, 4vw, 1.15rem);
+  font-weight: 600;
+  color: rgba(240, 230, 200, 0.88);
+  text-align: center;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 14px rgba(216, 184, 117, 0.3);
+}
+
+.epilogue__textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  background: rgba(253, 250, 244, 0.06);
+  border: 1.5px solid rgba(196, 168, 110, 0.35);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: rgba(240, 232, 205, 0.9);
+  font-family: 'Lora', 'Georgia', serif;
+  font-size: clamp(0.88rem, 3.4vw, 0.95rem);
+  line-height: 1.65;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  /* Placeholder */
+}
+
+.epilogue__textarea::placeholder {
+  color: rgba(216, 200, 165, 0.4);
+  font-style: italic;
+}
+
+.epilogue__textarea:focus {
+  border-color: rgba(216, 184, 117, 0.6);
+  background: rgba(253, 250, 244, 0.1);
+}
+
+.epilogue__textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Footer form: char count + nút */
+.epilogue__form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.epilogue__char-count {
+  font-size: 0.72rem;
+  color: rgba(216, 184, 117, 0.45);
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.epilogue__send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #762f42, #5a2232);
+  color: #f5efe4;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 14px rgba(118, 47, 66, 0.45);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s;
+  min-height: 48px;
+  min-width: 200px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.epilogue__send-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(118, 47, 66, 0.6);
+}
+
+.epilogue__send-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.epilogue__send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Spinner loading */
+.epilogue__spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(245, 239, 228, 0.3);
+  border-top-color: #f5efe4;
+  border-radius: 50%;
+  animation: epilogueSpinner 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes epilogueSpinner {
+  to { transform: rotate(360deg); }
+}
+
+/* Thông báo lỗi */
+.epilogue__error {
+  font-size: 0.82rem;
+  color: rgba(240, 160, 160, 0.9);
+  text-align: center;
+  line-height: 1.5;
+  padding: 6px 0;
+}
+
+/* ---- Thành công ---- */
+.epilogue__success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeInUp 0.6s ease both;
+  padding: 4px 0;
+}
+
+.epilogue__success-note {
+  font-family: 'Lora', 'Georgia', serif;
+  font-size: clamp(0.87rem, 3.4vw, 0.95rem);
+  color: rgba(240, 232, 205, 0.72);
+  font-style: italic;
+  text-align: center;
+  line-height: 1.65;
+  max-width: 300px;
+  margin-top: 4px;
+}
+
+/* ---- Desktop ---- */
+@media (min-width: 768px) {
+  .epilogue__form {
+    max-width: 520px;
+  }
+
+  .epilogue__textarea {
+    min-height: 130px;
+  }
+
+  .epilogue__bubble {
+    max-width: 340px;
+  }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .epilogue__spinner {
+    animation: none;
+    border-top-color: #f5efe4;
+  }
+  .epilogue, .epilogue__boy, .epilogue__bubble,
+  .epilogue__form, .epilogue__success {
+    animation: none !important;
+  }
+}

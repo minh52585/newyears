@@ -1,0 +1,41 @@
+/* ===================================================
+   BOY CHARACTER – Animation keyframes
+   Tương thích với BoyCharacter.jsx
+   =================================================== */
+
+/* ---- Float nhẹ (idle, shy) ---- */
+@keyframes bc-float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-9px); }
+}
+
+/* ---- Vẫy tay chào (wave) ---- */
+@keyframes bc-wave {
+  from { transform: rotate(-4deg) translateY(0px); }
+  to   { transform: rotate(4deg)  translateY(-7px); }
+}
+
+/* ---- Nhảy vui (happy) ---- */
+@keyframes bc-bounce {
+  from { transform: translateY(0px) scale(1); }
+  to   { transform: translateY(-12px) scale(1.04); }
+}
+
+/* ---- Trao thư (offer-letter) ---- */
+/* Phase 1: xuất hiện – phase 2: nâng thư – phase 3: giữ */
+@keyframes bc-offer {
+  0%   { transform: translateY(4px);  }
+  15%  { transform: translateY(-2px); }
+  40%  { transform: translateY(-8px); }
+  60%  { transform: translateY(-6px); }
+  80%  { transform: translateY(-8px); }
+  100% { transform: translateY(-6px); }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  /* Tắt animation của svg khi prefers-reduced-motion bật */
+  svg[aria-hidden="true"] {
+    animation: none !important;
+  }
+}

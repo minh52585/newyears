@@ -1,0 +1,421 @@
+/* ===================================================
+   BÍ MẬT DƯỚI ÁNH TRĂNG – 3 Thử thách
+   Mobile-first
+   =================================================== */
+
+/* ---- Wrapper chung ---- */
+.sg {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(180deg,#07101f 0%,#0e1a30 22%,#172746 60%,#1c3050 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding-top:    calc(env(safe-area-inset-top,   0px) + 16px);
+  padding-bottom: calc(env(safe-area-inset-bottom,0px) + 20px);
+  padding-left:   max(14px, env(safe-area-inset-left, 0px));
+  padding-right:  max(14px, env(safe-area-inset-right,0px));
+}
+
+/* ---- Keyframes globaux ---- */
+@keyframes sgFadeUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes sgPulse    { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+@keyframes sgFloat    { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+@keyframes sgShake    { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes sgBlink    { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes sgParticle { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.3)} }
+@keyframes sgHeartDraw{ from{stroke-dashoffset:1200} to{stroke-dashoffset:0} }
+@keyframes sgStarWin  { 0%{opacity:0;transform:scale(.5)} 60%{transform:scale(1.3)} 100%{opacity:1;transform:scale(1)} }
+@keyframes sgGlowPulse{ 0%,100%{opacity:.4;transform:scale(.9)} 50%{opacity:1;transform:scale(1.15)} }
+@keyframes sgTrailDot { from{opacity:.2;transform:scale(1)} to{opacity:1;transform:scale(2.5)} }
+
+/* ==================================================
+   THANH TIẾN TRÌNH STAGE (dùng mọi màn hình)
+   ================================================== */
+.sg-stage-bar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+  margin-bottom: 10px;
+  animation: sgFadeUp .5s ease both;
+}
+.sg-stage-bar__step {
+  flex: 1;
+  height: 4px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.12);
+  transition: background .4s;
+}
+.sg-stage-bar__step--done    { background: #d8b875; box-shadow:0 0 6px rgba(216,184,117,.5); }
+.sg-stage-bar__step--current { background: rgba(216,184,117,.5); }
+.sg-stage-bar__label {
+  font-size: .75rem;
+  color: rgba(216,184,117,.8);
+  white-space: nowrap;
+  letter-spacing: .04em;
+}
+
+/* ==================================================
+   CARD NỀN (thẻ chứa vùng chơi)
+   ================================================== */
+.sg-card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  gap: 0;
+}
+
+/* ==================================================
+   HEADER THÁCH – tiêu đề + hướng dẫn
+   ================================================== */
+.sg-challenge-header {
+  text-align: center;
+  margin-bottom: 10px;
+  animation: sgFadeUp .6s ease both;
+}
+.sg-challenge-title {
+  font-family: 'Dancing Script','Lora',serif;
+  font-size: clamp(1.4rem,6vw,1.8rem);
+  font-weight: 700;
+  color: #f0e8c8;
+  line-height: 1.3;
+  text-shadow: 0 0 20px rgba(216,184,117,.4);
+  margin-bottom: 4px;
+}
+.sg-challenge-desc {
+  font-size: clamp(.82rem,3.2vw,.92rem);
+  color: rgba(220,212,190,.7);
+  line-height: 1.55;
+  max-width: 310px;
+  margin: 0 auto;
+}
+
+/* ==================================================
+   VÙNG CHƠI SKY
+   ================================================== */
+.sg-sky {
+  position: relative;
+  width: 100%;
+  /* Chiều cao responsive, đủ chỗ bắt sao */
+  height: clamp(240px, 48vw, 340px);
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  /* Border mờ để người chơi thấy vùng chơi */
+  border: 1px solid rgba(216,184,117,.1);
+  border-radius: 18px;
+  background: rgba(10,18,37,.35);
+  overflow: hidden;
+}
+
+/* ==================================================
+   NGÔI SAO CHUNG
+   ================================================== */
+.sg-star {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Vùng chạm 68×68, đủ cho ngón tay */
+  width: 68px;
+  height: 68px;
+  transform: translate(-50%,-50%);
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  z-index: 10;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .15s ease;
+}
+/* Khi không có drift animation, active scale từ vị trí đã translate */
+.sg-star:not([style*="c1Drift"]):active {
+  transform: translate(-50%,-50%) scale(1.25);
+}
+
+.sg-star__glow {
+  position: absolute;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle,rgba(240,220,100,.3) 0%,transparent 70%);
+  animation: sgGlowPulse var(--glow-dur,2.4s) var(--glow-del,0s) ease-in-out infinite;
+  pointer-events: none;
+}
+.sg-star__svg {
+  position: relative; z-index: 1;
+  width: 40px; height: 40px;
+  filter: drop-shadow(0 0 7px rgba(240,220,100,.85));
+  transition: transform .2s ease, opacity .3s ease;
+}
+
+/* Trạng thái sao */
+.sg-star--decoy   .sg-star__svg { opacity:.45; filter:drop-shadow(0 0 3px rgba(180,180,220,.4)); }
+.sg-star--target  .sg-star__glow { animation-duration:1.6s; }
+.sg-star--found   .sg-star__svg  { opacity:1; filter:drop-shadow(0 0 12px rgba(240,220,100,1)); }
+.sg-star--wrong   { animation: sgShake .35s ease; }
+.sg-star--hidden  { opacity:0; pointer-events:none; }
+.sg-star--fading  { animation: sgStarCollect .5s ease forwards; pointer-events:none; }
+/* Dùng lại anim collect từ cũ */
+@keyframes sgStarCollect {
+  0%  { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  50% { opacity:1; transform:translate(-50%,-65%) scale(1.5); }
+  100%{ opacity:0; transform:translate(-50%,-85%) scale(.3); }
+}
+
+/* Sao điểm nối (challenge 2 & 3) */
+.sg-star--node {
+  width: 60px; height: 60px;
+}
+.sg-star--node .sg-star__svg { width: 36px; height: 36px; }
+
+/* Số thứ tự trên sao (challenge 2 – ghi nhớ) */
+.sg-star__seq {
+  position: absolute;
+  top: -6px; right: -6px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #d8b875;
+  color: #0e1a30;
+  font-size: .68rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 6px rgba(216,184,117,.7);
+  z-index: 12;
+}
+
+/* Sao đã nối (challenge 3) */
+.sg-star--linked .sg-star__glow {
+  background: radial-gradient(circle,rgba(240,100,120,.4) 0%,transparent 70%);
+}
+.sg-star--linked .sg-star__svg {
+  filter: drop-shadow(0 0 10px rgba(240,120,140,1));
+}
+
+/* ==================================================
+   ĐƯỜNG NỐI (SVG overlay challenge 3)
+   ================================================== */
+.sg-lines-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 8;
+  overflow: visible;
+}
+.sg-line {
+  stroke: rgba(240,180,200,.6);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: none;
+  filter: drop-shadow(0 0 4px rgba(240,120,140,.7));
+  animation: none;
+}
+.sg-line--heart-draw {
+  stroke: rgba(240,120,140,.85);
+  stroke-width: 3;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: sgHeartDraw 1.6s ease forwards;
+}
+
+/* ==================================================
+   FEEDBACK / TRẠNG THÁI
+   ================================================== */
+.sg-feedback {
+  min-height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 380px;
+  margin: 2px 0 6px;
+  animation: sgFadeUp .4s ease both;
+}
+.sg-feedback__text {
+  font-family: 'Dancing Script','Lora',serif;
+  font-size: clamp(.98rem,3.9vw,1.15rem);
+  font-weight: 600;
+  color: #f0e8c8;
+  text-align: center;
+  text-shadow: 0 0 14px rgba(216,184,117,.5);
+  line-height: 1.45;
+  padding: 0 8px;
+}
+.sg-feedback__text--wrong { color: rgba(240,160,160,.9); }
+.sg-feedback__text--right { color: rgba(160,240,180,.9); }
+
+/* ==================================================
+   MASCOT INLINE
+   ================================================== */
+.sg-inline-boy {
+  flex-shrink: 0;
+  animation: sgFadeUp .6s .2s ease both;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,.5))
+          drop-shadow(0 0 20px rgba(216,184,117,.12));
+  pointer-events: none;
+}
+
+/* ==================================================
+   BONG BÓNG HỘI THOẠI
+   ================================================== */
+.sg-bubble {
+  position: relative;
+  background: rgba(253,250,244,.95);
+  border: 1px solid rgba(196,168,110,.4);
+  border-radius: 14px;
+  padding: 9px 14px;
+  max-width: min(270px, 85vw);
+  box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  animation: sgFadeUp .6s .35s ease both;
+}
+.sg-bubble::before {
+  content:''; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+  width:16px; height:8px;
+  background:rgba(253,250,244,.95);
+  clip-path:polygon(50% 0%,0% 100%,100% 100%);
+}
+.sg-bubble__name {
+  display:block; font-size:.64rem; font-weight:700;
+  letter-spacing:.08em; color:#8c5c3a; text-transform:uppercase; margin-bottom:3px;
+}
+.sg-bubble p {
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  font-size:.86rem; color:#3d2b1f; line-height:1.5; margin:0;
+}
+
+/* ==================================================
+   PARTICLES
+   ================================================== */
+.sg-particle {
+  position: fixed;
+  pointer-events: none;
+  font-size: .95rem;
+  z-index: 100;
+  animation: sgParticle .9s ease-out forwards;
+}
+
+/* ==================================================
+   NÚT CHÍNH
+   ================================================== */
+.sg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap:8px;
+  padding: 14px 34px;
+  background: linear-gradient(135deg,#762f42,#5a2232);
+  color: #f5efe4;
+  font-size: .98rem; font-weight:600;
+  border-radius: 50px;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 4px 16px rgba(118,47,66,.5);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+  min-height: 52px; min-width: 160px;
+  -webkit-tap-highlight-color: transparent;
+  animation: sgFadeUp .7s .5s ease both;
+}
+.sg-btn:hover  { transform:translateY(-2px); box-shadow:0 7px 22px rgba(118,47,66,.6); }
+.sg-btn:active { transform:scale(.97); }
+
+.sg-btn--ghost {
+  background: transparent;
+  border-color: rgba(216,184,117,.5);
+  color: rgba(216,184,117,.9);
+  box-shadow: none;
+  font-size:.88rem; padding:11px 24px; min-height:44px;
+}
+.sg-btn--ghost:hover { background:rgba(216,184,117,.08); }
+
+/* ==================================================
+   MÀNG ĐẾM NGƯỢC / GỢI Ý
+   ================================================== */
+.sg-countdown {
+  font-family:'Dancing Script','Lora',serif;
+  font-size: clamp(2.2rem,10vw,3rem);
+  font-weight:700;
+  color:#f0e8c8;
+  text-shadow: 0 0 24px rgba(216,184,117,.7);
+  animation: sgPulse .6s ease infinite alternate;
+  min-height: 56px; display:flex; align-items:center;
+}
+.sg-hint-label {
+  font-size:.78rem; color:rgba(216,184,117,.65);
+  letter-spacing:.05em; text-transform:uppercase;
+  margin-bottom:4px;
+}
+
+/* ==================================================
+   MÀN HÌNH INTRO / FINISH
+   ================================================== */
+.sg-intro, .sg-finish {
+  position:relative; z-index:3;
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; flex:1;
+  width:100%; max-width:400px;
+  text-align:center; gap:0;
+  animation: sgFadeUp .8s ease both;
+}
+.sg-intro__icon {
+  font-size:3rem; margin-bottom:14px;
+  animation: sgFloat 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 16px rgba(216,184,117,.65));
+  line-height:1;
+}
+.sg-intro__title, .sg-finish__title {
+  font-family:'Dancing Script','Lora',serif;
+  font-size:clamp(1.55rem,6.8vw,2rem);
+  font-weight:700; color:#f0e8c8; line-height:1.3; margin-bottom:8px;
+  text-shadow:0 0 22px rgba(216,184,117,.45);
+}
+.sg-intro__sub {
+  font-size:clamp(.86rem,3.4vw,.96rem); color:rgba(220,212,190,.7);
+  line-height:1.65; max-width:280px; margin-bottom:22px;
+}
+.sg-finish__stars-row {
+  display:flex; gap:8px; align-items:center; justify-content:center; margin-bottom:14px;
+}
+.sg-finish__star-icon {
+  font-size:1.6rem;
+  animation: sgPulse var(--d,2s) var(--delay,0s) ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 10px rgba(240,220,100,.9));
+}
+.sg-trail-bg { position:absolute; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+
+/* ==================================================
+   TRÁI TIM (challenge 3 win)
+   ================================================== */
+.sg-heart-win {
+  position:absolute; inset:0; pointer-events:none;
+  display:flex; align-items:center; justify-content:center;
+  z-index:9;
+  font-size:clamp(4rem,18vw,7rem);
+  animation: sgStarWin .8s cubic-bezier(.34,1.56,.64,1) both;
+  text-shadow:0 0 40px rgba(240,120,140,.8);
+}
+
+/* ==================================================
+   RESPONSIVE DESKTOP
+   ================================================== */
+@media (min-width:768px) {
+  .sg-sky        { height:380px; max-width:520px; }
+  .sg-star       { width:76px; height:76px; }
+  .sg-star__svg  { width:46px; height:46px; }
+  .sg-star__glow { width:64px; height:64px; }
+  .sg-card       { max-width:460px; }
+}
+
+/* ==================================================
+   REDUCED MOTION
+   ================================================== */
+@media (prefers-reduced-motion:reduce) {
+  .sg-star__svg, .sg-star__glow, .sg-intro__icon,
+  .sg-finish__star-icon, .sg-inline-boy,
+  .sg-countdown { animation:none !important; }
+  .sg-star--fading  { opacity:0; transition:opacity .15s; animation:none !important; }
+  .sg-line--heart-draw { animation:none; stroke-dashoffset:0; }
+}

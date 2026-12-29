@@ -1,0 +1,198 @@
+/* ===================================================
+   MINHBOY – Mascot companion overlay
+   Mobile-first
+   =================================================== */
+
+/* ---- Wrapper: default position (bottom-left, welcome) ---- */
+.minhboy-wrap {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 50;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Quiz: bottom-right */
+.minhboy-wrap--quiz {
+  left: auto;
+  right: max(12px, env(safe-area-inset-right, 0px));
+}
+
+/* Letter: bottom-left, slightly smaller */
+.minhboy-wrap--letter {
+  left: max(10px, env(safe-area-inset-left, 0px));
+}
+
+/* ---- Entering animation ---- */
+.minhboy-wrap.is-entering {
+  animation: minhboy-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes minhboy-enter {
+  from { opacity: 0; transform: translateY(30px) scale(0.85); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- Dragging ---- */
+.minhboy-wrap.is-dragging {
+  position: fixed;
+  cursor: grabbing;
+}
+
+/* ---- Button ---- */
+.minhboy-btn {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  filter:
+    drop-shadow(0 4px 14px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 22px rgba(220, 210, 165, 0.14));
+  transition: transform 0.15s ease;
+}
+
+.minhboy-btn:active {
+  transform: scale(0.94);
+}
+
+/* ---- Floating emoji items ---- */
+.minhboy-float {
+  position: absolute;
+  font-size: 1.1rem;
+  bottom: 100%;
+  pointer-events: none;
+  animation: minhboy-float-up 1.4s ease-out forwards;
+}
+
+@keyframes minhboy-float-up {
+  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+  20%  { opacity: 1; transform: translateY(-8px) scale(1); }
+  100% { opacity: 0; transform: translateY(-48px) scale(0.8); }
+}
+
+/* ---- Dialogue bubble ---- */
+.minhboy-bubble {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  min-width: 200px;
+  max-width: min(260px, 72vw);
+  background: #fdfaf4;
+  border: 1px solid rgba(196, 168, 110, 0.35);
+  border-radius: 14px;
+  padding: 10px 32px 10px 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  animation: minhboy-bubble-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  z-index: 51;
+}
+
+/* Bubble tail */
+.minhboy-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 22px;
+  width: 14px;
+  height: 7px;
+  background: #fdfaf4;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* Quiz (right side): bubble opens left */
+.minhboy-wrap--quiz .minhboy-bubble {
+  left: auto;
+  right: 0;
+}
+
+.minhboy-wrap--quiz .minhboy-bubble::after {
+  left: auto;
+  right: 22px;
+}
+
+@keyframes minhboy-bubble-in {
+  from { opacity: 0; transform: scale(0.8) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.minhboy-bubble-name {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #8c5c3a;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.minhboy-bubble p {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.88rem;
+  color: #3d2b1f;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.minhboy-bubble-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  font-size: 1rem;
+  color: #8c5c3a;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.6;
+}
+
+.minhboy-bubble-close:hover {
+  opacity: 1;
+}
+
+/* Typewriter cursor */
+.minhboy-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  background: #8c5c3a;
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: minhboy-blink 0.7s step-end infinite;
+}
+
+@keyframes minhboy-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ---- Desktop ---- */
+@media (min-width: 768px) {
+  .minhboy-bubble {
+    max-width: 300px;
+  }
+
+  .minhboy-wrap {
+    bottom: 20px;
+  }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .minhboy-wrap,
+  .minhboy-btn,
+  .minhboy-float,
+  .minhboy-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .minhboy-cursor {
+    animation: none !important;
+  }
+}
