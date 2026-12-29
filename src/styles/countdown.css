@@ -3,7 +3,6 @@
    Mobile-first · Đêm đầy sao · Lãng mạn
    =================================================== */
 
-/* ---- Wrapper ---- */
 .cd-screen {
   position: fixed;
   inset: 0;
@@ -20,7 +19,6 @@
     #1c3050 100%
   );
   overflow: hidden;
-  /* Fade-in khi tải trang */
   animation: cdFadeIn 1s ease both;
 }
 
@@ -29,7 +27,6 @@
   to   { opacity: 1; }
 }
 
-/* Fade-out khi mở khóa */
 .cd-screen--done {
   animation: cdFadeOut 0.9s ease forwards;
   pointer-events: none;
@@ -46,7 +43,6 @@
   inset: 0;
   background: radial-gradient(circle at 50% 40%, rgba(216,184,117,0) 0%, transparent 70%);
   pointer-events: none;
-  transition: none;
   z-index: 2;
 }
 
@@ -114,7 +110,6 @@
   margin-bottom: 20px;
 }
 
-/* Dấu phân cách : */
 .cd-sep {
   font-family: 'Lora', serif;
   font-size: clamp(1.6rem, 6vw, 2.2rem);
@@ -130,7 +125,6 @@
   50%     { opacity: 0.3; }
 }
 
-/* Một ô đơn vị */
 .cd-unit {
   display: flex;
   flex-direction: column;
@@ -148,9 +142,7 @@
   text-shadow:
     0 0 20px rgba(216, 184, 117, 0.6),
     0 2px 8px rgba(0, 0, 0, 0.5);
-  /* Hiệu ứng chuyển số mượt */
   transition: transform 0.18s ease, opacity 0.18s ease;
-  /* Nền card nhẹ */
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(216, 184, 117, 0.18);
   border-radius: 10px;
@@ -205,9 +197,9 @@
 
 /* ---- Desktop ---- */
 @media (min-width: 768px) {
-  .cd-title   { font-size: 2.4rem; }
+  .cd-title     { font-size: 2.4rem; }
   .cd-unit__num { font-size: 3rem; min-width: 88px; }
-  .cd-clock   { gap: 10px; }
+  .cd-clock     { gap: 10px; }
 }
 
 /* ---- Reduced motion ---- */
@@ -217,172 +209,4 @@
     animation: none !important;
     transition: none !important;
   }
-}
-
-/* ===================================================
-   MOON SCENE – mascot ngồi trăng lưỡi liềm
-   =================================================== */
-
-.cd-moon-scene {
-  position: absolute;
-  /* Góc dưới trái, không che đồng hồ */
-  left: max(0px, env(safe-area-inset-left, 0px));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
-  width: clamp(160px, 42vw, 220px);
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: cdSceneIn .9s .5s ease both;
-  pointer-events: none;   /* tắt chung – nút star tự bật lại */
-}
-
-@keyframes cdSceneIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Trăng lưỡi liềm */
-.cd-crescent {
-  width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 0 12px rgba(216,184,117,.5));
-  animation: cdMoonFloat 5s ease-in-out infinite;
-}
-
-@keyframes cdMoonFloat {
-  0%,100% { transform: translateY(0) rotate(-2deg); }
-  50%     { transform: translateY(-6px) rotate(2deg); }
-}
-
-/* Cậu bé – nằm chồng lên trăng */
-.cd-boy {
-  position: absolute;
-  bottom: 22px;   /* ngồi trên mặt trăng */
-  left: 50%;
-  transform: translateX(-40%);
-  width: clamp(55px, 15vw, 75px);
-  height: auto;
-  filter: drop-shadow(0 4px 10px rgba(0,0,0,.5));
-  animation: cdMoonFloat 5s ease-in-out infinite;  /* cùng phase với trăng */
-}
-
-/* Chân đung đưa */
-.cd-boy__foot--l {
-  animation: cdFootSwing 1.6s ease-in-out infinite alternate;
-  transform-origin: 32px 92px;
-}
-.cd-boy__foot--r {
-  animation: cdFootSwing 1.6s .3s ease-in-out infinite alternate-reverse;
-  transform-origin: 48px 92px;
-}
-
-@keyframes cdFootSwing {
-  from { transform: rotate(-12deg) translateY(0); }
-  to   { transform: rotate(10deg)  translateY(2px); }
-}
-
-/* ===================================================
-   NGÔI SAO TƯƠNG TÁC
-   =================================================== */
-
-.cd-tap-star {
-  position: absolute;
-  top: -24px;
-  right: 18px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  pointer-events: auto;   /* bật lại trên nền pointer-events:none của scene */
-  padding: 8px;
-  border-radius: 50%;
-  animation: cdStarBob 2.8s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px rgba(216,184,117,.7));
-  transition: transform .15s ease;
-  z-index: 5;
-}
-
-.cd-tap-star:active,
-.cd-tap-star--pop { transform: scale(1.4); }
-
-@keyframes cdStarBob {
-  0%,100% { transform: translateY(0) rotate(0deg); }
-  40%     { transform: translateY(-5px) rotate(10deg); }
-  70%     { transform: translateY(-3px) rotate(-5deg); }
-}
-
-/* ===================================================
-   BUBBLE LỜI NHẮN
-   =================================================== */
-
-.cd-msg-bubble {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(253, 250, 244, .96);
-  border: 1px solid rgba(196,168,110,.4);
-  border-radius: 12px;
-  padding: 8px 12px;
-  min-width: 170px;
-  max-width: min(240px, 70vw);
-  box-shadow: 0 4px 16px rgba(0,0,0,.28);
-  pointer-events: none;
-  z-index: 6;
-  animation: cdBubbleIn .35s cubic-bezier(.34,1.56,.64,1) both,
-             cdBubbleOut .4s 3.4s ease forwards;
-}
-
-@keyframes cdBubbleIn {
-  from { opacity:0; transform: translateX(-50%) scale(.8) translateY(6px); }
-  to   { opacity:1; transform: translateX(-50%) scale(1) translateY(0); }
-}
-@keyframes cdBubbleOut {
-  from { opacity:1; }
-  to   { opacity:0; }
-}
-
-/* Đuôi bubble */
-.cd-msg-bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 14px; height: 7px;
-  background: rgba(253,250,244,.96);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-
-.cd-msg-bubble__name {
-  display: block;
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .07em;
-  color: #8c5c3a;
-  text-transform: uppercase;
-  margin-bottom: 3px;
-}
-
-.cd-msg-bubble p {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  font-size: .84rem;
-  color: #3d2b1f;
-  line-height: 1.5;
-  margin: 0;
-}
-
-/* Desktop: scene lớn hơn chút */
-@media (min-width: 768px) {
-  .cd-moon-scene { width: 240px; bottom: 20px; left: 20px; }
-  .cd-boy { width: 80px; bottom: 24px; }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .cd-crescent, .cd-boy, .cd-tap-star,
-  .cd-boy__foot--l, .cd-boy__foot--r { animation: none !important; }
-  .cd-msg-bubble { animation: none !important; opacity: 1; }
 }
