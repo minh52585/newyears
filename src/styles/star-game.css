@@ -156,10 +156,17 @@
   width: 40px; height: 40px;
   filter: drop-shadow(0 0 7px rgba(240,220,100,.85));
   transition: transform .2s ease, opacity .3s ease;
+  animation: sgStarTwinkle var(--twinkle-dur, 2.5s) var(--twinkle-del, 0s) ease-in-out infinite;
+}
+
+/* Nhấp nháy nhẹ của ngôi sao */
+@keyframes sgStarTwinkle {
+  0%,100% { opacity: 0.75; transform: scale(1); }
+  50%     { opacity: 1; transform: scale(1.12); }
 }
 
 /* Trạng thái sao */
-.sg-star--decoy   .sg-star__svg { opacity:.45; filter:drop-shadow(0 0 3px rgba(180,180,220,.4)); }
+.sg-star--decoy   .sg-star__svg { opacity:.45; filter:drop-shadow(0 0 3px rgba(180,180,220,.4)); animation:none; }
 .sg-star--target  .sg-star__glow { animation-duration:1.6s; }
 .sg-star--found   .sg-star__svg  { opacity:1; filter:drop-shadow(0 0 12px rgba(240,220,100,1)); }
 .sg-star--wrong   { animation: sgShake .35s ease; }

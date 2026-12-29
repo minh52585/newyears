@@ -7,7 +7,7 @@
  * Thử thách 3 – Nối trái tim:  8 điểm, nối đúng thứ tự thành hình tim.
  */
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import NightSky from './NightSky';
 import BoyCharacter from './BoyCharacter';
 import '../styles/star-game.css';
@@ -26,6 +26,8 @@ function fiveStar(cx, cy, R, r) {
 let _pid = 0;
 function useParticles() {
   const [particles, setParticles] = useState([]);
+  const timersRef = useRef(new Set());
+  useEffect(() => () => { timersRef.current.forEach(clearTimeout); timersRef.current.clear(); }, []);
   const spawn = useCallback((x, y, emojis = ['✨','⭐','💛']) => {
     const items = emojis.map(emoji => ({
       id: ++_pid, emoji,
@@ -35,7 +37,8 @@ function useParticles() {
       ty: `${-45 - Math.random() * 55}px`,
     }));
     setParticles(p => [...p, ...items]);
-    setTimeout(() => setParticles(p => p.filter(i => !items.some(n => n.id === i.id))), 1000);
+    const t = setTimeout(() => setParticles(p => p.filter(i => !items.some(n => n.id === i.id))), 1000);
+    timersRef.current.add(t);
   }, []);
   return [particles, spawn];
 }
@@ -68,23 +71,82 @@ function Bubble({ text }) {
   );
 }
 
-/* SVG ngôi sao dùng chung */
-function StarIcon({ target = false, linked = false, size = 40 }) {
-  const gradId = `sg-g-${target ? 't' : linked ? 'l' : 'd'}`;
-  const color1 = linked ? '#ffc0cb' : target ? '#fff8d6' : '#c8d4f0';
-  const color2 = linked ? '#e06080' : target ? '#f0d060' : '#7080b0';
-  const color3 = linked ? '#a02040' : target ? '#c8900a' : '#304060';
+/* Toàn bộ gradient dùng chung – định nghĩa MỘT lần ở root để tránh
+   trùng lặp ID SVG giữa các màn hình (cũ: mỗi StarIcon tự sinh defs). */
+function SgDefs() {
   return (
-    <svg viewBox="0 0 48 48" style={{ width: size, height: size, display: 'block' }} aria-hidden="true">
+    <svg width="0" height="0" style={{ position:'absolute' }} aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id={gradId} cx="40%" cy="30%" r="70%">
-          <stop offset="0%"   stopColor={color1} />
-          <stop offset="55%"  stopColor={color2} />
-          <stop offset="100%" stopColor={color3} />
+        {/* Thử thách 1 – sao thật / giả sáng / thường */}
+        <radialGradient id="sg-c1-target" cx="38%" cy="30%" r="70%">
+          <stop offset="0%"   stopColor="#f0f8ff"/>
+          <stop offset="50%"  stopColor="#d8e8ff"/>
+          <stop offset="100%" stopColor="#8090c0"/>
         </radialGradient>
+        <radialGradient id="sg-c1-decoy" cx="38%" cy="30%" r="70%">
+          <stop offset="0%"   stopColor="#fffde0"/>
+          <stop offset="55%"  stopColor="#e8d060"/>
+          <stop offset="100%" stopColor="#a07820"/>
+        </radialGradient>
+        <radialGradient id="sg-c1-fake" cx="38%" cy="30%" r="70%">
+          <stop offset="0%"   stopColor="#fff8e0"/>
+          <stop offset="55%"  stopColor="#f0c040"/>
+          <stop offset="100%" stopColor="#c08010"/>
+        </radialGradient>
+        {/* Sao node dùng chung (thử thách 2 & 3) */}
+        <radialGradient id="sg-star-target" cx="40%" cy="30%" r="70%">
+          <stop offset="0%"   stopColor="#fff8d6"/>
+          <stop offset="55%"  stopColor="#f0d060"/>
+          <stop offset="100%" stopColor="#c8900a"/>
+        </radialGradient>
+        <radialGradient id="sg-star-linked" cx="40%" cy="30%" r="70%">
+          <stop offset="0%"   stopColor="#ffc0cb"/>
+          <stop offset="55%"  stopColor="#e06080"/>
+          <stop offset="100%" stopColor="#a02040"/>
+        </radialGradient>
+        <radialGradient id="sg-star-dim" cx="40%" cy="30%" r="70%">
+          <stop offset="0%"   stopColor="#c8d4f0"/>
+          <stop offset="55%"  stopColor="#7080b0"/>
+          <stop offset="100%" stopColor="#304060"/>
+        </radialGradient>
+        {/* Thử thách 3 – ngôi sao tim */}
+        <radialGradient id="sg-c3-heart" cx="40%" cy="30%" r="70%">
+          <stop offset="0%"   stopColor="#ffd9e2"/>
+          <stop offset="55%"  stopColor="#f07090"/>
+          <stop offset="100%" stopColor="#a02040"/>
+        </radialGradient>
+        {/* Chìa khóa (KeyReward) */}
+        <radialGradient id="kg-body" cx="35%" cy="30%" r="75%">
+          <stop offset="0%"   stopColor="#fff8d0"/>
+          <stop offset="40%"  stopColor="#f0c840"/>
+          <stop offset="80%"  stopColor="#c89010"/>
+          <stop offset="100%" stopColor="#a07008"/>
+        </radialGradient>
+        <radialGradient id="kg-ring" cx="40%" cy="35%" r="70%">
+          <stop offset="0%"   stopColor="#fff0a0"/>
+          <stop offset="50%"  stopColor="#e8b820"/>
+          <stop offset="100%" stopColor="#9a6808"/>
+        </radialGradient>
+        <filter id="kg-glow">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
       </defs>
-      <circle cx="24" cy="24" r="17" fill={`url(#${gradId})`} opacity=".18" />
-      <polygon points={fiveStar(24,24,15,6.5)} fill={`url(#${gradId})`} />
+    </svg>
+  );
+}
+
+/* SVG ngôi sao dùng chung – dùng gradient từ <SgDefs/> duy nhất */
+function StarIcon({ target = false, linked = false, heart = false, size = 40 }) {
+  const fill = heart   ? 'url(#sg-c3-heart)'
+             : linked  ? 'url(#sg-star-linked)'
+             : target  ? 'url(#sg-star-target)'
+             :           'url(#sg-star-dim)';
+  return (
+    <svg className="sg-star__svg" viewBox="0 0 48 48"
+      style={{ width: size, height: size, display: 'block' }} aria-hidden="true">
+      <circle cx="24" cy="24" r="17" fill={fill} opacity=".18" />
+      <polygon points={fiveStar(24,24,15,6.5)} fill={fill} />
       <circle cx="24" cy="24" r="3" fill="rgba(255,255,255,.8)" />
     </svg>
   );
@@ -95,14 +157,14 @@ function StarIcon({ target = false, linked = false, size = 40 }) {
    22 sao, 6 target, tối đa 5 sai → gợi ý
 ══════════════════════════════════════════════════ */
 
-// 22 vị trí – safe zone 13-87% ngang, 10-88% dọc
-// Mỗi ngôi sao có vùng chạm 68px, container clamp(240-340px) nên 10% ≈ 24-34px ≥ nửa vùng chạm
+// 22 vị trí – safe zone 14-86% ngang, 12-85% dọc, tâm cách nhau tối thiểu ~12%
+// để vùng chạm 68px không chồng lên nhau
 const C1_ALL = [
-  {x:16,y:13},{x:38,y:11},{x:60,y:13},{x:81,y:11},{x:87,y:26},
-  {x:85,y:45},{x:85,y:65},{x:74,y:81},{x:55,y:86},{x:36,y:84},
-  {x:18,y:80},{x:13,y:63},{x:13,y:42},{x:18,y:26},
-  {x:30,y:48},{x:52,y:40},{x:70,y:46},{x:46,y:63},
-  {x:63,y:67},{x:36,y:28},{x:72,y:28},{x:52,y:22},
+  {x:18,y:14},{x:40,y:12},{x:62,y:14},{x:82,y:13},{x:86,y:30},
+  {x:84,y:48},{x:83,y:66},{x:72,y:82},{x:52,y:85},{x:34,y:83},
+  {x:16,y:76},{x:14,y:58},{x:14,y:40},{x:17,y:24},
+  {x:32,y:50},{x:52,y:42},{x:70,y:48},{x:46,y:65},
+  {x:65,y:68},{x:38,y:30},{x:72,y:30},{x:52,y:24},
 ];
 // 6 target – phân tán đều, không tập trung
 const C1_TARGET_IDXS = new Set([2, 5, 9, 13, 16, 20]);
@@ -126,16 +188,6 @@ const C1_MSGS_OK = [
   'Xuất sắc! Tìm hết rồi! 🌙',
 ];
 
-// Sao di chuyển: dùng CSS animation offset
-function StarDrifting({ pos, children }) {
-  return (
-    <span style={{
-      display:'block',
-      animation:`c1Drift ${3.5+pos*0.4}s ${pos*0.3}s ease-in-out infinite alternate`,
-    }}>{children}</span>
-  );
-}
-
 function Challenge1({ onDone, spawnParticles }) {
   const [found,    setFound]    = useState(new Set());
   const [wrong,    setWrong]    = useState(null);
@@ -143,6 +195,13 @@ function Challenge1({ onDone, spawnParticles }) {
   const [msg,      setMsg]      = useState('Tìm 6 ngôi sao đặc biệt đang ẩn trong bầu trời!');
   const [hint,     setHint]     = useState(false); // gợi ý sau 5 sai
   const wrongTimer = useRef(null);
+  const doneTimer  = useRef(null);
+
+  // Cleanup mọi timer khi rời màn
+  useEffect(() => () => {
+    clearTimeout(wrongTimer.current);
+    clearTimeout(doneTimer.current);
+  }, []);
 
   const C1_TOTAL = C1_TARGET_IDXS.size;
 
@@ -155,7 +214,7 @@ function Challenge1({ onDone, spawnParticles }) {
       setFound(nf);
       setMsg(C1_MSGS_OK[nf.size - 1]);
       setHint(false);
-      if (nf.size === C1_TOTAL) setTimeout(onDone, 900);
+      if (nf.size === C1_TOTAL) doneTimer.current = setTimeout(onDone, 900);
     } else {
       clearTimeout(wrongTimer.current);
       setWrong(idx);
@@ -201,27 +260,6 @@ function Challenge1({ onDone, spawnParticles }) {
         </div>
 
         <div className="sg-sky" aria-label="Bầu trời – chạm ngôi sao đặc biệt">
-          {/* SVG defs */}
-          <svg style={{position:'absolute',width:0,height:0}} aria-hidden="true">
-            <defs>
-              <radialGradient id="c1-target" cx="38%" cy="30%" r="70%">
-                <stop offset="0%" stopColor="#f0f8ff"/>
-                <stop offset="50%" stopColor="#d8e8ff"/>
-                <stop offset="100%" stopColor="#8090c0"/>
-              </radialGradient>
-              <radialGradient id="c1-decoy" cx="38%" cy="30%" r="70%">
-                <stop offset="0%" stopColor="#fffde0"/>
-                <stop offset="55%" stopColor="#e8d060"/>
-                <stop offset="100%" stopColor="#a07820"/>
-              </radialGradient>
-              <radialGradient id="c1-fake" cx="38%" cy="30%" r="70%">
-                <stop offset="0%" stopColor="#fff8e0"/>
-                <stop offset="55%" stopColor="#f0c040"/>
-                <stop offset="100%" stopColor="#c08010"/>
-              </radialGradient>
-            </defs>
-          </svg>
-
           {C1_ALL.map((pos, idx) => {
             const isTarget = C1_TARGET_IDXS.has(idx);
             const isFound  = found.has(idx);
@@ -230,8 +268,8 @@ function Challenge1({ onDone, spawnParticles }) {
             const isDrift  = type === 2 && !isFound;
 
             const gradId  = isTarget
-              ? (hint ? 'c1-target' : 'c1-decoy')
-              : type === 1 ? 'c1-fake' : 'c1-decoy';
+              ? (hint ? 'sg-c1-target' : 'sg-c1-decoy')
+              : type === 1 ? 'sg-c1-fake' : 'sg-c1-decoy';
             const glowDur = isTarget ? '1.4s' : type === 1 ? '1.7s' : `${2.5+(idx%4)*0.3}s`;
 
             let cls = 'sg-star';
@@ -259,7 +297,7 @@ function Challenge1({ onDone, spawnParticles }) {
                 aria-label={isFound ? 'Đã tìm thấy' : 'Ngôi sao'}
               >
                 <span className="sg-star__glow" aria-hidden="true"/>
-                <svg viewBox="0 0 48 48" style={{width:40,height:40,display:'block'}} aria-hidden="true">
+                <svg className="sg-star__svg" viewBox="0 0 48 48" style={{width:40,height:40,display:'block'}} aria-hidden="true">
                   <circle cx="24" cy="24" r="17" fill={`url(#${gradId})`} opacity=".2"/>
                   <polygon points={fiveStar(24,24,15,6.5)} fill={`url(#${gradId})`}/>
                   <circle cx="24" cy="24" r="3" fill="rgba(255,255,255,.85)"/>
@@ -291,7 +329,7 @@ const C2_NODES = [
   {x:50,y:10}, {x:78,y:22}, {x:88,y:52},
   {x:68,y:78}, {x:32,y:78}, {x:12,y:52}, {x:22,y:22},
 ];
-const C2_ORDER = [0,1,2,3,4,5,6]; // 7 sao theo thứ tự
+const C2_ORDER = [0, 3, 6, 2, 5, 1, 4]; // nhảy chéo, không theo vòng tròn
 
 function Challenge2({ onDone, spawnParticles }) {
   // phase: 'animate' → hiện từng sao lần lượt
@@ -305,10 +343,22 @@ function Challenge2({ onDone, spawnParticles }) {
   const [hintCount, setHintCount] = useState(0);    // số gợi ý đã dùng
   const [msg,       setMsg]       = useState('Quan sát thứ tự các ngôi sao sáng lên…');
   const wrongTimer = useRef(null);
+  const doneTimer  = useRef(null);
+  const seqTimers  = useRef([]);
+
+  // Cleanup mọi timer khi rời màn
+  useEffect(() => () => {
+    clearTimeout(wrongTimer.current);
+    clearTimeout(doneTimer.current);
+    seqTimers.current.forEach(clearTimeout);
+    seqTimers.current = [];
+  }, []);
 
   // Animate tuần tự: mỗi sao sáng 700ms, nghỉ 200ms
   useEffect(() => {
     if (subPhase !== 'animate') return;
+    const timers = seqTimers.current;
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     let step = 0;
     const total = C2_ORDER.length;
 
@@ -316,17 +366,17 @@ function Challenge2({ onDone, spawnParticles }) {
       if (step < total) {
         setLitIdx(C2_ORDER[step]);
         step++;
-        setTimeout(() => { setLitIdx(-1); setTimeout(next, 200); }, 700);
+        later(() => { setLitIdx(-1); later(next, 200); }, 700);
       } else {
         // Xong → chuyển recall
-        setTimeout(() => {
+        later(() => {
           setSubPhase('recall');
           setMsg('Bây giờ hãy chạm lại theo đúng thứ tự!');
         }, 400);
       }
     };
-    const t = setTimeout(next, 500);
-    return () => clearTimeout(t);
+    later(next, 500);
+    return () => { timers.forEach(clearTimeout); timers.length = 0; };
   }, [subPhase]);
 
   // Phát lại animation (khi người chơi yêu cầu gợi ý)
@@ -350,7 +400,7 @@ function Challenge2({ onDone, spawnParticles }) {
       if (ns.length === C2_ORDER.length) {
         setMsg('Trí nhớ tuyệt vời! ✨');
         setSubPhase('done');
-        setTimeout(onDone, 900);
+        doneTimer.current = setTimeout(onDone, 900);
       } else {
         setMsg(`${ns.length}/${C2_ORDER.length} ✦ Tiếp tục!`);
       }
@@ -469,8 +519,15 @@ function Challenge3({ onDone, spawnParticles }) {
   const [decoyFlash,setDecoyFlash]=useState(null);
   const [mistakes, setMistakes] = useState(0);
   const [done,     setDone]     = useState(false);
-  const [msg,      setMsg]      = useState('Nối 10 ngôi sao theo thứ tự để vẽ hình trái tim!');
+  const [msg,      setMsg]      = useState('Hãy bắt đầu từ điểm có số 1 và nối theo thứ tự!');
   const wrongTimer = useRef(null);
+  const doneTimer  = useRef(null);
+
+  // Cleanup mọi timer khi rời màn
+  useEffect(() => () => {
+    clearTimeout(wrongTimer.current);
+    clearTimeout(doneTimer.current);
+  }, []);
 
   // Không hiển thị điểm tiếp theo → người chơi phải tự tìm
   // Chỉ sau 4+ sai mới highlight điểm kế tiếp
@@ -488,7 +545,7 @@ function Challenge3({ onDone, spawnParticles }) {
       if (nl.length === C3_ORDER.length) {
         setMsg('Trái tim sáng lên rồi! 💗');
         setDone(true);
-        setTimeout(onDone, 1200);
+        doneTimer.current = setTimeout(onDone, 1200);
       } else {
         setMsg(`Nối được ${nl.length}/${C3_ORDER.length} điểm!`);
       }
@@ -504,7 +561,7 @@ function Challenge3({ onDone, spawnParticles }) {
     }
   };
 
-  const handleDecoyClick = (di, e) => {
+  const handleDecoyClick = (di) => {
     if (done) return;
     clearTimeout(wrongTimer.current);
     setDecoyFlash(di);
@@ -527,16 +584,18 @@ function Challenge3({ onDone, spawnParticles }) {
         </div>
 
         <div className="sg-sky" aria-label="Nối sao thành hình trái tim">
-          {/* Đường nối đã vẽ */}
-          <svg className="sg-lines-svg" aria-hidden="true">
+          {/* Đường nối đã vẽ – viewBox 0..100 khớp hệ toạ độ % của các điểm */}
+          <svg className="sg-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {linked.slice(0,-1).map((idx,i) => {
               const a = C3_HEART[idx], b = C3_HEART[linked[i+1]];
-              return <line key={i} x1={`${a.x}%`} y1={`${a.y}%`} x2={`${b.x}%`} y2={`${b.y}%`} className="sg-line"/>;
+              return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+                className="sg-line" vectorEffect="non-scaling-stroke"/>;
             })}
             {done && (
               <polyline
-                points={[...C3_HEART, C3_HEART[0]].map(n=>`${n.x}%,${n.y}%`).join(' ')}
-                className="sg-line sg-line--heart-draw" stroke="rgba(240,120,140,.85)" fill="none"
+                points={[...C3_HEART, C3_HEART[0]].map(n=>`${n.x},${n.y}`).join(' ')}
+                className="sg-line sg-line--heart-draw"
+                stroke="rgba(240,120,140,.85)" fill="none" vectorEffect="non-scaling-stroke"
               />
             )}
           </svg>
@@ -548,7 +607,7 @@ function Challenge3({ onDone, spawnParticles }) {
             <button key={`d${di}`}
               className={`sg-star sg-star--node sg-star--decoy${decoyFlash===di?' sg-star--wrong':''}`}
               style={{ left:`${pos.x}%`, top:`${pos.y}%`, '--glow-dur':'3s', '--glow-del':`${di*.3}s`, zIndex:9 }}
-              onClick={e => handleDecoyClick(di, e)}
+              onClick={() => handleDecoyClick(di)}
               aria-label="Ngôi sao">
               <span className="sg-star__glow" aria-hidden="true"/>
               <StarIcon size={32}/>
@@ -559,24 +618,27 @@ function Challenge3({ onDone, spawnParticles }) {
           {C3_HEART.map((pos,idx) => {
             const isLinked = linkedSet.has(idx);
             const isNext   = idx === nextIdx;
-            // Chỉ highlight khi đủ mistakes
+            // Điểm bắt đầu luôn được đánh dấu số 1 khi chưa nối gì
+            const isStart  = !done && linked.length === 0 && idx === C3_ORDER[0];
+            // Chỉ highlight điểm kế tiếp khi đã sai đủ nhiều
             const showHigh = isNext && showNextHint;
             let cls = 'sg-star sg-star--node';
-            if (isLinked)     cls += ' sg-star--linked';
-            else if (showHigh) cls += ' sg-star--target';
-            else              cls += ' sg-star--decoy';
+            if (isLinked)              cls += ' sg-star--linked';
+            else if (showHigh||isStart) cls += ' sg-star--target';
+            else                       cls += ' sg-star--decoy';
             return (
               <button key={idx} className={cls}
                 style={{
                   left:`${pos.x}%`, top:`${pos.y}%`,
-                  '--glow-dur': showHigh ? '1.1s' : isLinked ? '2s' : '2.8s',
+                  '--glow-dur': showHigh ? '1.1s' : (isLinked || isStart) ? '2s' : '2.8s',
                   '--glow-del': `${idx*.08}s`,
                   zIndex: isLinked ? 11 : showHigh ? 12 : 10,
                 }}
                 onClick={e => handleHeartClick(idx, e)}
                 aria-label={`Điểm sao ${idx+1}`}>
                 <span className="sg-star__glow" aria-hidden="true"/>
-                <StarIcon target={showHigh} linked={isLinked} size={36}/>
+                <StarIcon target={showHigh||isStart} linked={isLinked} heart={!isLinked} size={36}/>
+                {isStart && <span className="sg-star__seq" aria-hidden="true">1</span>}
               </button>
             );
           })}
@@ -634,9 +696,12 @@ function Intro({ onStart }) {
    MÀN CHUYỂN TIẾP GIỮA THÁCH
 ══════════════════════════════════════════════════ */
 const STAGE_INTROS = {
-  1: { emoji:'🔍', title:'Thử thách 1', sub:'Tìm sao thật', desc:'22 ngôi sao, nhưng chỉ 6 cái là đặc biệt. Quan sát kỹ — chúng trông gần giống nhau!' },
-  2: { emoji:'🧠', title:'Thử thách 2', sub:'Ghi nhớ chòm sao', desc:'7 ngôi sao sẽ sáng lên lần lượt. Ghi nhớ thứ tự rồi chạm lại — không có gợi ý!' },
-  3: { emoji:'💗', title:'Thử thách 3', sub:'Nối những vì sao', desc:'Nối 10 điểm theo thứ tự để vẽ hình trái tim. Cẩn thận với các điểm nhiễu!' },
+  1: { emoji:'🔍', title:'Thử thách 1', sub:'Nhặt ánh sao rơi',
+       desc:'Tớ đã giấu một vài ánh sao ở đây. Nấm thử tìm giúp tớ nhé! Có 6 ngôi sao đặc biệt đang ẩn trong 22 ngôi sao kia.' },
+  2: { emoji:'🧠', title:'Thử thách 2', sub:'Nhớ ánh sáng của cậu',
+       desc:'Có những ánh sáng chỉ cần nhìn một lần cũng đủ để nhớ. Nấm thử ghi nhớ thứ tự 7 ngôi sao sáng lên nhé!' },
+  3: { emoji:'💗', title:'Thử thách 3', sub:'Vẽ nhịp tim',
+       desc:'Những vì sao này có thể tạo nên một hình dạng đặc biệt. Cậu thử nối chúng lại xem! Chú ý điểm bắt đầu có số 1.' },
 };
 
 function StageIntro({ stage, onReady }) {
@@ -677,24 +742,6 @@ function KeySVG({ size = 120 }) {
       style={{ width: size, height: size, display: 'block', filter: 'drop-shadow(0 0 12px rgba(216,184,117,.8))' }}
       aria-hidden="true"
     >
-      <defs>
-        <radialGradient id="kg-body" cx="35%" cy="30%" r="75%">
-          <stop offset="0%"   stopColor="#fff8d0"/>
-          <stop offset="40%"  stopColor="#f0c840"/>
-          <stop offset="80%"  stopColor="#c89010"/>
-          <stop offset="100%" stopColor="#a07008"/>
-        </radialGradient>
-        <radialGradient id="kg-ring" cx="40%" cy="35%" r="70%">
-          <stop offset="0%"   stopColor="#fff0a0"/>
-          <stop offset="50%"  stopColor="#e8b820"/>
-          <stop offset="100%" stopColor="#9a6808"/>
-        </radialGradient>
-        <filter id="kg-glow">
-          <feGaussianBlur stdDeviation="2.5" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-
       {/* Vòng tròn đầu chìa khóa */}
       <circle cx="42" cy="38" r="22" fill="url(#kg-ring)" filter="url(#kg-glow)" />
       <circle cx="42" cy="38" r="14" fill="none" stroke="#fff8d0" strokeWidth="4.5" opacity=".9" />
@@ -724,14 +771,21 @@ function KeySVG({ size = 120 }) {
 function KeyReward({ onUnlock }) {
   const [unlocking, setUnlocking] = useState(false);
   const [flash,     setFlash]     = useState(false);
+  const flashTimer   = useRef(null);
+  const unlockTimer = useRef(null);
+
+  useEffect(() => () => {
+    clearTimeout(flashTimer.current);
+    clearTimeout(unlockTimer.current);
+  }, []);
 
   const handleKeyClick = () => {
     if (unlocking) return;
     setUnlocking(true);
     setFlash(true);
     // Flash tắt sau 700ms, chuyển màn sau 900ms
-    setTimeout(() => setFlash(false), 700);
-    setTimeout(onUnlock, 950);
+    flashTimer.current   = setTimeout(() => setFlash(false), 700);
+    unlockTimer.current = setTimeout(onUnlock, 950);
   };
 
   // Các tia lấp lánh xung quanh chìa khóa
@@ -883,6 +937,9 @@ export default function StarGame({ onNext }) {
 
   return (
     <>
+      {/* Defs SVG dùng chung cho mọi màn – chỉ render MỘT lần */}
+      <SgDefs />
+
       {/* Particles overlay mọi màn hình */}
       <Particles list={particles} />
 

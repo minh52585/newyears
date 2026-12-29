@@ -171,6 +171,14 @@
   50%       { opacity: 0; }
 }
 
+/* ---- Welcome: bubble luôn nằm phía trên mascot, không che nút mở quà ---- */
+.minhboy-wrap--welcome .minhboy-bubble {
+  position: absolute;
+  bottom: calc(100% + 10px); /* neo vào đỉnh wrapper, không phải đỉnh màn hình */
+  left: 0;
+  max-width: min(220px, 60vw);
+}
+
 /* ---- Desktop ---- */
 @media (min-width: 768px) {
   .minhboy-bubble {
