@@ -1,0 +1,220 @@
+/* ===================================================
+   COUNTDOWN LOCK SCREEN
+   Mobile-first · Đêm đầy sao · Lãng mạn
+   =================================================== */
+
+/* ---- Wrapper ---- */
+.cd-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    180deg,
+    #07101f 0%,
+    #0e1a30 20%,
+    #172746 55%,
+    #1c3050 100%
+  );
+  overflow: hidden;
+  /* Fade-in khi tải trang */
+  animation: cdFadeIn 1s ease both;
+}
+
+@keyframes cdFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Fade-out khi mở khóa */
+.cd-screen--done {
+  animation: cdFadeOut 0.9s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes cdFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ---- Ánh sáng mở khóa ---- */
+.cd-unlock-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(216,184,117,0) 0%, transparent 70%);
+  pointer-events: none;
+  transition: none;
+  z-index: 2;
+}
+
+.cd-screen--unlocking .cd-unlock-glow {
+  animation: cdGlowBurst 2.2s ease-out forwards;
+}
+
+@keyframes cdGlowBurst {
+  0%   { background: radial-gradient(circle at 50% 40%, rgba(216,184,117,0)   0%, transparent 70%); }
+  30%  { background: radial-gradient(circle at 50% 40%, rgba(216,184,117,.45) 0%, transparent 60%); }
+  70%  { background: radial-gradient(circle at 50% 40%, rgba(216,184,117,.25) 0%, transparent 65%); }
+  100% { background: radial-gradient(circle at 50% 40%, rgba(216,184,117,0)   0%, transparent 70%); }
+}
+
+/* ---- Nội dung ---- */
+.cd-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 max(20px, env(safe-area-inset-left, 0px));
+  width: 100%;
+  max-width: 420px;
+  animation: cdSlideUp 0.8s 0.3s ease both;
+}
+
+@keyframes cdSlideUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Tiêu đề ---- */
+.cd-title {
+  font-family: 'Dancing Script', 'Lora', 'Georgia', serif;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  font-weight: 700;
+  color: #f0e8c8;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  text-shadow:
+    0 0 24px rgba(216, 184, 117, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.01em;
+}
+
+/* ---- Mô tả ---- */
+.cd-desc {
+  font-family: 'Lora', 'Georgia', serif;
+  font-size: clamp(0.88rem, 3.4vw, 1rem);
+  color: rgba(220, 212, 190, 0.7);
+  line-height: 1.65;
+  max-width: 300px;
+  margin-bottom: 36px;
+  font-style: italic;
+}
+
+/* ---- Đồng hồ ---- */
+.cd-clock {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+/* Dấu phân cách : */
+.cd-sep {
+  font-family: 'Lora', serif;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 700;
+  color: rgba(216, 184, 117, 0.6);
+  line-height: 1;
+  margin-top: 6px;
+  animation: cdSepBlink 1s step-end infinite;
+}
+
+@keyframes cdSepBlink {
+  0%,100% { opacity: 1; }
+  50%     { opacity: 0.3; }
+}
+
+/* Một ô đơn vị */
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: clamp(60px, 15vw, 80px);
+}
+
+.cd-unit__num {
+  font-family: 'Lora', 'Georgia', serif;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight: 700;
+  color: #f0e8c8;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0 20px rgba(216, 184, 117, 0.6),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  /* Hiệu ứng chuyển số mượt */
+  transition: transform 0.18s ease, opacity 0.18s ease;
+  /* Nền card nhẹ */
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(216, 184, 117, 0.18);
+  border-radius: 10px;
+  padding: 8px 10px 6px;
+  min-width: 100%;
+}
+
+.cd-unit__label {
+  font-size: clamp(0.62rem, 2.4vw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(216, 184, 117, 0.6);
+  margin-top: 5px;
+}
+
+/* ---- Ngày tháng ---- */
+.cd-date {
+  font-family: 'Lora', serif;
+  font-size: clamp(0.88rem, 3.3vw, 1rem);
+  color: rgba(216, 184, 117, 0.75);
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+/* ---- Gợi ý ---- */
+.cd-hint {
+  font-size: clamp(0.78rem, 3vw, 0.88rem);
+  color: rgba(220, 212, 190, 0.5);
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+/* ---- Thông điệp khi đến giờ ---- */
+.cd-arrived {
+  font-family: 'Dancing Script', 'Lora', serif;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  font-weight: 600;
+  color: #f0e8c8;
+  text-align: center;
+  text-shadow:
+    0 0 32px rgba(216, 184, 117, 0.7),
+    0 0 60px rgba(216, 184, 117, 0.3);
+  animation: cdArrivedPulse 1.5s ease-in-out infinite alternate;
+  line-height: 1.4;
+}
+
+@keyframes cdArrivedPulse {
+  from { opacity: 0.8; transform: scale(1); }
+  to   { opacity: 1;   transform: scale(1.04); }
+}
+
+/* ---- Desktop ---- */
+@media (min-width: 768px) {
+  .cd-title   { font-size: 2.4rem; }
+  .cd-unit__num { font-size: 3rem; min-width: 88px; }
+  .cd-clock   { gap: 10px; }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cd-screen, .cd-content, .cd-screen--done,
+  .cd-sep, .cd-arrived, .cd-unit__num {
+    animation: none !important;
+    transition: none !important;
+  }
+}
