@@ -10,6 +10,7 @@ import './styles/global.css';
 // false → bỏ qua màn hình đếm ngược, truy cập bình thường
 const ENABLE_TIME_LOCK = true;
 
+const UNLOCK_TS = new Date('2027-01-01T00:00:00+07:00').getTime();
 
 function isUnlocked() {
   return Date.now() >= UNLOCK_TS;
