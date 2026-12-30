@@ -5,8 +5,11 @@ import Envelope from './components/Envelope';
 import CountdownLock from './components/CountdownLock';
 import './styles/global.css';
 
-// Mốc mở khóa: 01/01/2027 00:00:00 ICT (UTC+7)
-const UNLOCK_TS = new Date('2027-01-01T00:00:00+07:00').getTime();
+// ── Cấu hình khóa thời gian ─────────────────────────────
+// true  → khóa website cho đến 2027-01-01T00:00:00+07:00
+// false → bỏ qua màn hình đếm ngược, truy cập bình thường
+const ENABLE_TIME_LOCK = false;
+
 
 function isUnlocked() {
   return Date.now() >= UNLOCK_TS;
@@ -22,8 +25,10 @@ function isUnlocked() {
  * Sau thời điểm đó → flow bình thường
  */
 export default function App() {
-  // Trạng thái khóa: true = đang khóa, false = đã mở
-  const [locked, setLocked]   = useState(() => !isUnlocked());
+  // Trạng thái khóa: chỉ kiểm tra khi ENABLE_TIME_LOCK = true
+  const [locked, setLocked] = useState(() =>
+    ENABLE_TIME_LOCK ? !isUnlocked() : false
+  );
   const [screen, setScreen]   = useState(0);
   const [exiting, setExiting] = useState(false);
 
