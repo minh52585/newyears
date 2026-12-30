@@ -19,12 +19,8 @@
     #1c3050 100%
   );
   overflow: hidden;
-  animation: cdFadeIn 1s ease both;
-}
-
-@keyframes cdFadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  /* Bỏ animation fade-in để tránh màn hình trắng/đen khi CSS load chậm */
+  opacity: 1;
 }
 
 .cd-screen--done {
@@ -68,12 +64,6 @@
   padding: 0 max(20px, env(safe-area-inset-left, 0px));
   width: 100%;
   max-width: 420px;
-  animation: cdSlideUp 0.8s 0.3s ease both;
-}
-
-@keyframes cdSlideUp {
-  from { opacity: 0; transform: translateY(22px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ---- Tiêu đề ---- */
