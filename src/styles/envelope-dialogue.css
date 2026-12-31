@@ -1,0 +1,195 @@
+/* ===================================================
+   ENVELOPE DIALOGUE SCREEN
+   Màn hội thoại trước khi mở thư — Mobile-first
+   =================================================== */
+
+.ed-screen {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  max-width: 440px;
+  padding: 16px 0 24px;
+  gap: 0;
+  animation: fadeInUp 0.6s ease both;
+}
+
+/* ---- Mascot phóng to ---- */
+.ed-boy {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  filter:
+    drop-shadow(0 4px 20px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 32px rgba(216, 184, 117, 0.2));
+  animation: edBoyEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes edBoyEnter {
+  from { opacity: 0; transform: scale(0.75) translateY(20px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+/* ---- Khung hội thoại ---- */
+.ed-bubble {
+  width: 100%;
+  background: rgba(253, 250, 244, 0.97);
+  border: 1px solid rgba(196, 168, 110, 0.4);
+  border-radius: 18px;
+  padding: 18px 18px 14px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.2);
+  animation: edBubbleEnter 0.5s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
+}
+
+/* Đuôi bubble hướng lên mascot */
+.ed-bubble::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 9px;
+  background: rgba(253, 250, 244, 0.97);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+@keyframes edBubbleEnter {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* Tên nhân vật */
+.ed-bubble__name {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c5c3a;
+  margin-bottom: 8px;
+}
+
+/* Nội dung hội thoại */
+.ed-bubble__text {
+  font-family: 'Lora', 'Georgia', serif;
+  font-size: clamp(0.9rem, 3.5vw, 1rem);
+  color: #3d2b1f;
+  line-height: 1.72;
+  margin: 0 0 14px;
+  min-height: 4.8em; /* tránh nhảy layout khi text thay đổi */
+}
+
+/* Con trỏ nhấp nháy */
+.ed-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  background: #8c5c3a;
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: edBlink 0.65s step-end infinite;
+}
+
+@keyframes edBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* Tiến trình dòng — dots */
+.ed-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ed-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(140, 92, 58, 0.2);
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+
+.ed-dot--done   { background: rgba(140, 92, 58, 0.45); }
+.ed-dot--active { background: #8c5c3a; transform: scale(1.3); }
+
+/* ---- Nút hành động ---- */
+.ed-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 46px;
+}
+
+.ed-btn:active { transform: scale(0.96); }
+
+/* Nút bỏ qua */
+.ed-btn--skip {
+  background: transparent;
+  color: rgba(90, 69, 56, 0.55);
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 10px 16px;
+  border: 1.5px solid rgba(140, 92, 58, 0.2);
+  min-width: 80px;
+}
+
+.ed-btn--skip:hover { background: rgba(140, 92, 58, 0.06); }
+
+/* Nút tiếp / mở thư */
+.ed-btn--next {
+  background: linear-gradient(135deg, #762f42, #5a2232);
+  color: #f5efe4;
+  font-size: 0.95rem;
+  padding: 12px 24px;
+  box-shadow: 0 4px 14px rgba(118, 47, 66, 0.4);
+  flex: 1;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ed-btn--next.ed-btn--ready {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ed-btn--next.ed-btn--ready:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(118, 47, 66, 0.55);
+}
+
+/* ---- Desktop ---- */
+@media (min-width: 768px) {
+  .ed-screen  { max-width: 500px; padding: 24px 0 32px; }
+  .ed-bubble  { padding: 22px 24px 18px; border-radius: 20px; }
+  .ed-bubble__text { font-size: 1rem; }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ed-boy, .ed-bubble { animation: none !important; }
+  .ed-cursor { animation: none !important; opacity: 1; }
+}
