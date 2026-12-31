@@ -170,22 +170,17 @@
 
 .ltr-sig__line1 {
   font-family: 'Dancing Script','Caveat',cursive;
-  font-size: clamp(1.05rem,4.4vw,1.25rem);
-  font-weight: 500;
+  /* Lớn hơn một chút vì đây là dòng duy nhất */
+  font-size: clamp(1.2rem, 5vw, 1.45rem);
+  font-weight: 600;
   color: #5a3828;
   font-style: italic;
   line-height: 1.6;
   letter-spacing: 0.01em;
 }
 
-.ltr-sig__name {
-  font-family: 'Dancing Script','Caveat',cursive;
-  font-size: clamp(1.6rem,7vw,2rem);
-  font-weight: 700;
-  color: #6b2535;
-  line-height: 1.2;
-  margin-top: 4px;
-}
+/* ltr-sig__name đã bị xóa khỏi JSX — selector giữ lại phòng cache */
+.ltr-sig__name { display: none; }
 
 /* ---- Mascot ---- */
 .ltr-mascot {

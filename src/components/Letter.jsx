@@ -37,11 +37,10 @@ export default function Letter({ onReread }) {
           ))}
         </div>
 
-        {/* Chữ ký */}
+        {/* Chữ ký — chỉ giữ dòng "Một người luôn chờ cậu." */}
         <footer className="ltr-sig">
           <div className="ltr-sig__rule" aria-hidden="true" />
           <p className="ltr-sig__line1">{letterContent.signature}</p>
-          <p className="ltr-sig__name">Minh</p>
         </footer>
 
         {/* Mascot nhỏ ở cuối */}
