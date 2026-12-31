@@ -1,6 +1,5 @@
 import letterContent from '../data/letter';
 import LetterEpilogue from './LetterEpilogue';
-import BoyCharacter from './BoyCharacter';
 import '../styles/letter-redesign.css';
 
 export default function Letter({ onReread }) {
@@ -42,11 +41,6 @@ export default function Letter({ onReread }) {
           <div className="ltr-sig__rule" aria-hidden="true" />
           <p className="ltr-sig__line1">{letterContent.signature}</p>
         </footer>
-
-        {/* Mascot nhỏ ở cuối */}
-        <div className="ltr-mascot" aria-hidden="true">
-          <BoyCharacter pose="idle" size={110} />
-        </div>
       </article>
 
       {/* Closing ngoài giấy */}
