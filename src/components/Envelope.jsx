@@ -9,11 +9,11 @@ import '../styles/envelope-dialogue.css';
 
 /* ── Các dòng hội thoại ── */
 const DIALOGUE_LINES = [
-  'Trước khi mở lá thư, tớ muốn nhắn cậu một vài điều nhé.',
-  'Hãy tìm cho mình một chút thời gian yên tĩnh, đọc lá thư thật chậm thôi, đừng vội vàng nhé.',
-  'Có những điều Minh đã viết bằng tất cả sự chân thành, cũng có những cảm xúc mà đôi khi Minh không biết phải nói thế nào.',
-  'Cậu không cần phải cảm thấy áp lực hay phải trả lời điều gì ngay sau khi đọc xong đâu.',
-  'Hy vọng khi đọc lá thư này, cậu sẽ cảm nhận được một chút tình cảm mà Minh muốn gửi đến cậu.',
+  'Trước khi mở lá thư, Minh nhờ tớ gửi cậu vài điều.',
+  'Cậu hãy đọc lá thư thật chậm thôi, đừng vội vàng nhé.',
+  'Tớ không giỏi viết văn thơ lắm, nên có gì đọc không phải cậu đừng để bụng nhé',
+  'Tớ muốn mở đầu năm mới của cậu đặc biệt hơn chút, nên tớ viết bức thư này',
+  'Nên cậu cũng không cần phải suy nghĩ gì nhiều đâu',
   'Giờ thì... mở thư nhé!',
 ];
 
